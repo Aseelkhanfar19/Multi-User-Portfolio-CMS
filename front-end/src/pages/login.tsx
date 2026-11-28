@@ -95,6 +95,7 @@ function SignIn() {
                 onChange={handleChange}
                 placeholder="Email or Username"
                 className={fieldClasses}
+                readOnly={loading}
               />
             </div>
 
@@ -109,7 +110,8 @@ function SignIn() {
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Password"
-                className={fieldClasses}
+                readOnly={loading}
+                className={`${fieldClasses} ${loading ? "bg-gray-100 text-gray-400 cursor-not-allowed" : ""}`}
               />
             </div>
 
