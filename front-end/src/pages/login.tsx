@@ -6,7 +6,7 @@ import {signup, login} from "../services/auth"
 
 
 const fieldClasses =
-  "w-full px-3 py-2.5 text-sm sm:text-base text-gray-800 bg-white placeholder:text-gray-500 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#15008A]";
+  "w-full px-3 py-2.5 text-sm sm:text-base text-gray-800 bg-white placeholder:text-gray-500 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#15008A]   disabled:bg-gray-100 disabled:text-gray-400 disabled:placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-70";
 
 const initialData : loginData ={identifier: "", password: "" };
 
@@ -95,7 +95,7 @@ function SignIn() {
                 onChange={handleChange}
                 placeholder="Email or Username"
                 className={fieldClasses}
-                readOnly={loading}
+                disabled={loading}
               />
             </div>
 
@@ -110,8 +110,8 @@ function SignIn() {
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Password"
-                readOnly={loading}
-                className={`${fieldClasses} ${loading ? "bg-gray-100 text-gray-400 cursor-not-allowed" : ""}`}
+                disabled={loading}
+                className={fieldClasses} 
               />
             </div>
 

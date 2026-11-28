@@ -120,6 +120,10 @@ async function login(req,res){
         //create a token for the user and send it back to the client
         const token = createToken(user);
 
+        res.cookie("accessToken")
+
+
+
         return res.status(200).json({
             details:"Login Successful",
             userData:{
