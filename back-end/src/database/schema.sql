@@ -48,6 +48,18 @@ CREATE TABLE users_skills(
     CONSTRAINT fk_user_tech_id FOREIGN KEY (tech_id) REFERENCES technologies(tech_id)
 );
 
+CREATE TABLE refresh_session(
+    session_id UUID PRIMARY KEY,
+    user_id UUID NOT NULL,
+    token_hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    expire_date TIMESTAMPTZ NOT NULL,
+    revoked_at TIMESTAMPTZ DEFAULT NULL,
+
+    CONSTRAINT fk_refresh_user_id FOREIGN KEY (user_id) REFERENCES users(user_id) 
+    ON DELETE CASCADE
+);
+
 
 CREATE TABLE projects_links(
     proj_url_id SERIAL PRIMARY KEY,

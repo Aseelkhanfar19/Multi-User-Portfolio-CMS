@@ -2,6 +2,8 @@
 import userDB from "../database/userMethod.js";
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
+import crypto from "node:crypto";
+
 
 
 //===========================================
@@ -118,9 +120,11 @@ async function login(req,res){
         }
 
         //create a token for the user and send it back to the client
-        const token = createToken(user);
+        const acessToken = createToken(user);
+        const refreshToken = genrateRefreshToken();
 
-        res.cookie("accessToken")
+        //save token to database by call the method
+        // res.cookie("accessToken")
 
 
 
@@ -133,7 +137,8 @@ async function login(req,res){
                 first_name:user.first_name,
                 last_name:user.last_name
             },
-            token:token
+            accessToken:acessToken,
+            refreshToken:refreshToken
         }); //this will be returned to the client and stored in local storage or cookies for future requests
     }
     catch(error){
@@ -201,6 +206,10 @@ function createToken(user){
 
 }
 
+function genrateRefreshToken(){
+    return crypto.randomBytes(64).toString("base64url");
+}
+
 
 
 export default{
@@ -211,5 +220,6 @@ export default{
     hashPassword,
     validEmailFormat,
     createToken,
-    validUsernameFormat
+    validUsernameFormat,
+    genrateRefreshToken
 }

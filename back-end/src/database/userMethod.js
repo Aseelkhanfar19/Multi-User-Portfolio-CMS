@@ -277,6 +277,13 @@ async function getUserPassword(userID){
     }
 }
 
+async function addRefreshToken(userID,refreshToken){
+    //SQL command + 7 days addition
+    
+    
+
+}
+
 
 
 export default {
@@ -290,7 +297,8 @@ export default {
     getUserPassword,
     deleteUser,
     changePassword,
-    modifyUserData
+    modifyUserData,
+    addRefreshToken
 }
 
 

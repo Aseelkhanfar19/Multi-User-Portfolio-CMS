@@ -3,6 +3,7 @@
 import {Router} from "express";
 import auth from "../controllers/authController.js";
 
+
 const router = Router();
 
 // will put the middleware here , either by app.use(middleware ) or by add it to each enpoint in the routes
@@ -10,6 +11,8 @@ const router = Router();
 router.post("/register",auth.register);
 
 router.post("/login",auth.login);
+
+router.post("/refreshToken", auth.genrateRefreshToken);
 
 
 
