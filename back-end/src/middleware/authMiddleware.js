@@ -5,19 +5,8 @@ import userDB from "../database/userMethod.js";
 async function authMiddleware(req, res, next) {
     try{
         // Get the token from the request header
-        const authHeader = req.headers.authorization; // will get "Bearer <token>" or undefined
-
-
-        //1- If header is not provided
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return res.status(401).json({
-                details: "Authorization header is missing or invalid"
-            });
-        }
-
-        // Get only the token part from the header
-        const token = authHeader.split(" ")[1]; // will get "<token>" or undefined
-
+        
+        const token = req.cookies?.accessToken;
         //2- If header is provided but the token is not provided
         if (!token) {
             return res.status(401).json({
@@ -55,6 +44,12 @@ async function authMiddleware(req, res, next) {
 
     //3- If header is provided but the token is invalid or expired
 
+
+}
+
+async function validateOrigin(req, res, next){
+    //this middleware will check if the request is coming from the allowed origin (front-end)
+    // this to prevent CSRF attacks
 
 }
 

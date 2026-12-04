@@ -19,7 +19,8 @@ export async function sendRequest(endpoint:string, method: string, body?: any) {
         url,
         {
             method: method,
-            headers: {'Content-Type': 'application/json'},
+            credentials:"include", // Include credentials (cookies) in the request
+            // headers: {'Content-Type': 'application/json'},
             //check if body is defined, if yes then convert it to JSON string, otherwise set it to undefined
             body: body !== undefined ? JSON.stringify(body) : undefined, 
 

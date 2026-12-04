@@ -9,7 +9,6 @@ import crypto from "node:crypto";
 //===========================================
 // Register Process
 //===========================================
-
 async function register(req,res){
 
     try{
@@ -122,9 +121,31 @@ async function login(req,res){
         //create a token for the user and send it back to the client
         const acessToken = createToken(user);
         const refreshToken = genrateRefreshToken();
+        const tokenHash = crypto
+                        .createHash("sha256")
+                        .update(refreshToken)
+                        .digest("hex");
 
         //save token to database by call the method
+        const saveTokenResult = await userDB.addRefreshToken(user.user_id,tokenHash);
+        if(saveTokenResult<=0){
+            throw new Error("Failed to save refresh token to database");
+        }
+        
         // res.cookie("accessToken")
+        res.cookie("accessToken",acessToken,{
+            httpOnly:true,
+            secure:process.env.NODE_ENV==="production", // only send cookie over HTTPS in production
+            sameSite:"lax", // to prevent CSRF attacks
+            maxAge:60*60*1000 // 1 hour in milliseconds
+        });
+        res.cookie("refreshToken",refreshToken,{
+            httpOnly:true,
+            secure:process.env.NODE_ENV==="production", // only send cookie over HTTPS in production
+            sameSite:"lax",// to prevent CSRF attacks
+            maxAge:7*24*60*60*1000 // 7 days in milliseconds
+        });
+
 
 
 
@@ -210,6 +231,24 @@ function genrateRefreshToken(){
     return crypto.randomBytes(64).toString("base64url");
 }
 
+function getTokenFromCookie(req,res){
+
+    const accToken = req.cookies?.accessToken;
+    const refreshToken = req.cookies?.refreshToken;
+    if(!refreshToken) return res.status(401).json({
+        details:"Refresh Token is missing"
+    });
+
+    if(!accToken) return res.status(401).json({
+        details:"Token is missing"
+    });
+    
+    return res.status(200).json({
+        accessToken:accToken,
+        refreshToken:refreshToken
+    });
+} //test function to check about the tokens , should be removed in production
+
 
 
 export default{
@@ -221,5 +260,6 @@ export default{
     validEmailFormat,
     createToken,
     validUsernameFormat,
-    genrateRefreshToken
+    genrateRefreshToken,
+    getTokenFromCookie
 }

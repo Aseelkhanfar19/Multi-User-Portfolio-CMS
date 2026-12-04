@@ -279,6 +279,14 @@ async function getUserPassword(userID){
 
 async function addRefreshToken(userID,refreshToken){
     //SQL command + 7 days addition
+    try{
+        const sqlCommand = "INSERT INTO refresh_session(user_id,token_hash,expire_date) VALUES ($1,$2,NOW() + INTERVAL '7 days')";
+        const result = await pool.query(sqlCommand,[userID,refreshToken]);
+        return result.rowCount;
+    }
+    catch(error){
+        throw error;
+    }
     
     
 
