@@ -12,7 +12,10 @@ router.post("/register",auth.register);
 
 router.post("/login",auth.login);
 
-router.post("/sendAnyReq", auth.getTokenFromCookie);
+router.post("/sendAnyReq", auth.getTokenFromCookie);//should removed later
+
+// router.post("/refreshToken",auth");
+
 
 
 

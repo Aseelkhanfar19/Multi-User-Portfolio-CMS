@@ -120,7 +120,7 @@ async function login(req,res){
 
         //create a token for the user and send it back to the client
         const acessToken = createToken(user);
-        const refreshToken = genrateRefreshToken();
+        const refreshToken = generateRefreshToken();
         const tokenHash = crypto
                         .createHash("sha256")
                         .update(refreshToken)
@@ -227,7 +227,7 @@ function createToken(user){
 
 }
 
-function genrateRefreshToken(){
+function generateRefreshToken(){
     return crypto.randomBytes(64).toString("base64url");
 }
 
@@ -249,6 +249,10 @@ function getTokenFromCookie(req,res){
     });
 } //test function to check about the tokens , should be removed in production
 
+function refreshToken(req,res){
+    
+
+}
 
 
 export default{
@@ -260,6 +264,6 @@ export default{
     validEmailFormat,
     createToken,
     validUsernameFormat,
-    genrateRefreshToken,
+    generateRefreshToken,
     getTokenFromCookie
 }

@@ -4,13 +4,12 @@ import userDB from "../database/userMethod.js";
 
 async function authMiddleware(req, res, next) {
     try{
-        // Get the token from the request header
-        
+        // Get the token from the request cookies
         const token = req.cookies?.accessToken;
-        //2- If header is provided but the token is not provided
+        //2- If no token is provided in the request cookies, return 401 Unauthorized
         if (!token) {
             return res.status(401).json({
-                details: "Token is missing"
+                details: "Unauthorized user"
             });
         }
 
