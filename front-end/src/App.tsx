@@ -17,3 +17,8 @@ function App() {
 }
 
 export default App;
+
+/* 
+1- use navigate to redirect the user to the landing page after successful login or signup
+2- create a GUI for completeing the user profile after signup, where the user can add their first name, last name, and other details.
+*/

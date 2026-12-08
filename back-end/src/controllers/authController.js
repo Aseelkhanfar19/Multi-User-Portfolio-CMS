@@ -58,6 +58,7 @@ async function register(req,res){
         });
         
 
+        //hashing password before sending it to DB
         const hashedPassword = await hashPassword(userData.password);
 
         const formattedData = {
@@ -71,8 +72,38 @@ async function register(req,res){
         //send it to DB 
         const registrationResult = await userDB.createUser(formattedData);
 
+        //create a token for the user and send it back to the client
+        const accessToken = createToken(registrationResult);
+        const refreshToken = generateRefreshToken();
+        const tokenHash = crypto
+                        .createHash("sha256")
+                        .update(refreshToken)
+                        .digest("hex"); //hash the refresh token because we want it to be stored in DB in a secure way
+        const saveTokenResult = await tokensDB.addRefreshToken(registrationResult.user_id,tokenHash);
+        if(saveTokenResult<=0){
+            throw new Error("Failed to save refresh token to database");
+        }
+
+        //store access token and refresh token in the cookie , to be used in future requests to the server
+        res.cookie("accessToken",accessToken,{
+            httpOnly:true,
+            secure:process.env.NODE_ENV==="production", // only send cookie over HTTPS in production
+            sameSite:"lax", // to prevent CSRF attacks
+            maxAge:60*60*1000 // 1 hour in milliseconds
+        });
+        res.cookie("refreshToken",refreshToken,{
+            httpOnly:true,
+            secure:process.env.NODE_ENV==="production", // only send cookie over HTTPS in production
+            sameSite:"lax",// to prevent CSRF attacks
+            maxAge:7*24*60*60*1000 // 7 days in milliseconds
+        });
+
+
+        
         return res.status(201).json({
-            newData:registrationResult
+            newData:registrationResult,
+            accessToken:accessToken,
+            refreshToken:refreshToken
         });
   }
   catch(error){
@@ -253,7 +284,7 @@ async function generateNewAccessToken(req,res){
     //this function will be called when the access token is expired and the refresh token is valid
 
     const userData = await userDB.getUserByID(req.user.user_id);
-    const payloadForNewToken = {
+    const payloadForNewToken = { //prepare the payload for the new access token
         user_id:userData.user_id,
         token_version:userData.token_version
     };
@@ -269,10 +300,7 @@ async function generateNewAccessToken(req,res){
     });
 
     return res.status(200).json({
-        details:"New Access Token Generated",
-        userID:req.user.user_id,
-        version:userData.token_version,
-        accessToken:newAccessToken
+        details:"New Access Token Generated"
     });
 
     /*
