@@ -1,5 +1,6 @@
 // This File contain the logic of authentication and will contact with DB by userMethods
 import userDB from "../database/userMethod.js";
+import tokensDB from "../database/tokens.js";
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
@@ -124,15 +125,14 @@ async function login(req,res){
         const tokenHash = crypto
                         .createHash("sha256")
                         .update(refreshToken)
-                        .digest("hex");
+                        .digest("hex"); //hash the refresh token because we want it to be stored in DB in a secure way
 
         //save token to database by call the method
-        const saveTokenResult = await userDB.addRefreshToken(user.user_id,tokenHash);
+        const saveTokenResult = await tokensDB.addRefreshToken(user.user_id,tokenHash);
         if(saveTokenResult<=0){
             throw new Error("Failed to save refresh token to database");
         }
         
-        // res.cookie("accessToken")
         res.cookie("accessToken",acessToken,{
             httpOnly:true,
             secure:process.env.NODE_ENV==="production", // only send cookie over HTTPS in production
@@ -219,7 +219,7 @@ function createToken(user){
     };
     const secretKey = process.env.JWT_SECRET;
     const options = {
-        expiresIn:"1h"
+        expiresIn:"5m"
     };
     const token = jwt.sign(payload,secretKey,options);
 
@@ -249,9 +249,39 @@ function getTokenFromCookie(req,res){
     });
 } //test function to check about the tokens , should be removed in production
 
-function refreshToken(req,res){
-    
+async function generateNewAccessToken(req,res){
+    //this function will be called when the access token is expired and the refresh token is valid
 
+    const userData = await userDB.getUserByID(req.user.user_id);
+    const payloadForNewToken = {
+        user_id:userData.user_id,
+        token_version:userData.token_version
+    };
+
+    const newAccessToken = createToken(payloadForNewToken);
+
+    //store the new access token in the cookie and send it back to the client
+    res.cookie("accessToken",newAccessToken,{
+        httpOnly:true,
+        secure:process.env.NODE_ENV==="production", // only send cookie over HTTPS in production
+        sameSite:"lax", // to prevent CSRF attacks
+        maxAge:60*60*1000 // 1 hour in milliseconds
+    });
+
+    return res.status(200).json({
+        details:"New Access Token Generated",
+        userID:req.user.user_id,
+        version:userData.token_version,
+        accessToken:newAccessToken
+    });
+
+    /*
+    1- check user id 
+    2- add payload to the new access token
+    3- call createToken function to generate new access token
+    4- store the new access token in the cookie and send it back to the client
+    */
+    
 }
 
 
@@ -265,5 +295,6 @@ export default{
     createToken,
     validUsernameFormat,
     generateRefreshToken,
-    getTokenFromCookie
+    getTokenFromCookie,
+    generateNewAccessToken
 }

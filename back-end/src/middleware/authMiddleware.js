@@ -1,5 +1,7 @@
 import jwt from "jsonwebtoken";
 import userDB from "../database/userMethod.js";
+import tokensDB from "../database/tokens.js";
+import crypto from "node:crypto";
 
 
 async function authMiddleware(req, res, next) {
@@ -24,7 +26,8 @@ async function authMiddleware(req, res, next) {
         const currentTokenInDB = userData.token_version;
         if(decodedToken.token_version !== currentTokenInDB) return  res.status(401).json({
             details:"Invalid token or Expired"
-        })
+
+        });
 
 
         req.user = decodedToken;
@@ -46,12 +49,44 @@ async function authMiddleware(req, res, next) {
 
 }
 
-async function validateOrigin(req, res, next){
-    //this middleware will check if the request is coming from the allowed origin (front-end)
-    // this to prevent CSRF attacks
+async function validateRefreshToken(req, res, next){
+        //use refresh token to get new access token
+        //check for refresh token in the cookie and if valid , generate new access token and send it back to the client
+        //if refresh token is not valid , return 401 Unauthorized and this will force the user to login again
+    try{
+        const currRefreshToken = req.cookies?.refreshToken;
+
+        if(!currRefreshToken) return res.status(401).json({
+            details:"Refresh token is required"
+        });
+
+        const hashedToken = crypto
+                            .createHash("sha256")
+                            .update(currRefreshToken)
+                            .digest("hex");
+
+        const currentUserID = await tokensDB.getRefreshToken(hashedToken);
+        if(!currentUserID) return res.status(401).json({
+            details:"Invalid or expired refresh token"
+        });
+
+        req.user = {user_id:currentUserID};
+        next();
+
+    }
+    catch(error){
+        console.error("Refresh token middleware error:", error);
+        return res.status(500).json({
+            details:"Internal Server Error"
+        });
+    }
+
+
+
 
 }
 
 export default {
-    authMiddleware
+    authMiddleware,
+    validateRefreshToken
 }

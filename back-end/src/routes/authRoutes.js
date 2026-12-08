@@ -1,6 +1,7 @@
 // This file is responsible of endpoints of authentication
 
 import {Router} from "express";
+import authMiddle from "../middleware/authMiddleware.js";
 import auth from "../controllers/authController.js";
 
 
@@ -14,7 +15,8 @@ router.post("/login",auth.login);
 
 router.post("/sendAnyReq", auth.getTokenFromCookie);//should removed later
 
-// router.post("/refreshToken",auth");
+router.post("/refreshToken",authMiddle.validateRefreshToken,auth.generateNewAccessToken);
+//this endpoint will be called when the access token is expired and the refresh token is valid");
 
 
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import signinIllustration from "../assets/signin-illustration.svg";
 import type{ loginData } from "../types/dataTypes";
-import {signup, login} from "../services/auth"
+import {login} from "../services/auth"
 
 
 const fieldClasses =
