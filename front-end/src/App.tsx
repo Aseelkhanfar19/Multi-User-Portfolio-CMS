@@ -22,6 +22,9 @@ function App() {
 export default App;
 
 /* 
-1- use navigate to redirect the user to the landing page after successful login or signup
-2- create a GUI for completeing the user profile after signup, where the user can add their first name, last name, and other details.
+1- Start the profile setup page after the user has successfully signed up.
+2- make the components of the profile setup page.
+3- make the horizontal stepper component to show the user where they are in the signup process, and what steps are left.
+4- check the id and the automatice increment 
+5- make the helper function of profile setup to check if the user has completed the profile setup or not, and if not, redirect them to the profile setup page.
 */
