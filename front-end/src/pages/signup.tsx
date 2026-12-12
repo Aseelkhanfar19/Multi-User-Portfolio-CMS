@@ -1,9 +1,8 @@
 import signupIllustration from "../assets/signup-illustration.svg";
 import { useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import type { SignUpData } from "../types/dataTypes"
-import {signup, login} from "../services/auth"
+import {signup} from "../services/auth"
 
 
 
