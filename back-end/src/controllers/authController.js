@@ -102,8 +102,8 @@ async function register(req,res){
         
         return res.status(201).json({
             newData:registrationResult,
-            accessToken:accessToken,
-            refreshToken:refreshToken
+            accessToken:boolean(accessToken),
+            refreshToken:boolean(refreshToken)
         });
   }
   catch(error){

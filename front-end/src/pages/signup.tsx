@@ -1,6 +1,7 @@
 import signupIllustration from "../assets/signup-illustration.svg";
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import type { SignUpData } from "../types/dataTypes"
 import {signup, login} from "../services/auth"
 
@@ -25,6 +26,7 @@ function SignUp() {
     conPassword: ""
   };
 
+  const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -46,21 +48,24 @@ function SignUp() {
     try{
       const signupResult = await signup(formData);
       console.log(signupResult);
-      setLoading(false);
       setSuccess(true);
-      if(success){
-        console.log("Successful signup");
-        setError("");
-      };
+      console.log("Successful signup");
+      setError("");
+      //navigate to the landing page after successful signup
+      navigate("/profile-setup");
+
     }
     catch(errorMsg){
-      setLoading(false);
       if(errorMsg instanceof Error){
+        console.error(errorMsg);
         setError(errorMsg.message);
       }
       else{
         setError("Something Went Wrong");
       }
+    }
+    finally{
+      setLoading(false);
     }
 
   }

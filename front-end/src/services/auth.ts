@@ -13,6 +13,7 @@ async function signup(userData:SignUpData){ //will recieve data as object
     console.log("Sending Request");
     const res = await sendRequest("/api/auth/register","POST",userData);
     console.log(res);
+    return res;
 }
 
 export {

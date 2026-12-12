@@ -2,6 +2,7 @@ import "./App.css";
 import LandingPage from "./pages/landingPage";
 import SignUp from "./pages/signup";
 import SignIn from "./pages/login";
+import ProfileSetup from "./pages/profileSetup";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 function App() {
@@ -11,9 +12,11 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/login" element={<SignIn />} />
+        <Route path="/profile-setup" element={<ProfileSetup />} />
       </Routes>
     </BrowserRouter>
   );
+   
 }
 
 export default App;
