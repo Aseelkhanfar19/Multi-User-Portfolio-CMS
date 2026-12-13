@@ -1,12 +1,14 @@
 import { useState } from "react";
+import HorizontalStepper from "../components/profileSetup/HorizontalStepper";
+import EducationForm from "../components/profileSetup/";
 
 function ProfileSetup() {
     return (
         <>
-            <div className="text-2xl font-bold text-[#15008A]"> Hello Profile Setup </div>
+            <HorizontalStepper currentStep={0} steps={["Education", "Experience", "Skills","Overview"]}/>
+            <EducationForm />
         </>
     );
-
 }
 
 export default ProfileSetup;
