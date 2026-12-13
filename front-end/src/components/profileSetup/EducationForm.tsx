@@ -1,25 +1,3 @@
-// EducationForm.tsx
-// -----------------------------------------------------------------------------
-// "Add Your Education" step (Step 1 of 4). UI + client-side validation only:
-// no API calls, no storage. Hand the data to your own code through the props.
-//
-// LOGIC FLOW
-//   1. The user types in the fields -> every change goes through `setField`,
-//      which updates `values` and clears that field's error message.
-//   2. Date inputs are masked to "MM / YYYY" by `formatMonthYear`.
-//   3. Ticking "I am currently studying here" clears and disables End Date
-//      (its placeholder becomes "Present").
-//   4. "Next Step" submits -> `validate` checks required fields + date rules.
-//        - errors found -> they are shown and the first invalid field is focused
-//        - no errors    -> `onNext(values)` is called (you handle it)
-//   5. "Skip for now" calls `onSkip()` without validating anything.
-//   6. "Back" is disabled on purpose (this is the first step).
-//
-// Colors: #182678 (primary) and #F5F5F5 (light). White is used for the card,
-// and red only for required marks / error messages.
-// Needs Tailwind v3.1+ (arbitrary values). Font: Inter, with system fallbacks.
-// -----------------------------------------------------------------------------
-
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
@@ -145,9 +123,6 @@ function EducationForm({
         "text-[11px] font-medium text-[#182678]/80";
     const title = "mt-2 text-xl font-bold tracking-tight text-[#182678] sm:text-2xl";
     const subtitle = "mt-1 text-sm leading-relaxed text-slate-500";
-    const progressTrack = "absolute inset-x-0 bottom-0 h-1 bg-[#182678]/10";
-    const progressBar = "h-full rounded-r-full bg-[#182678] transition-[width] duration-700 ease-out motion-reduce:transition-none";
-
     // Form body
     const body = "space-y-5 px-5 py-6 sm:px-8";
     const label = "mb-1.5 block text-sm font-semibold text-slate-800";
@@ -209,61 +184,22 @@ function EducationForm({
 
     const [values, setValues] = useState<EducationFormData>({ ...EMPTY_VALUES, ...initialValues });
     const [errors, setErrors] = useState<FormErrors>({});
-    const [progress, setProgress] = useState(0); // starts at 0 so the bar animates to its width on load
     const formRef = useRef<HTMLFormElement>(null);
-
-    // Animates the progress bar from 0% to (currentStep / totalSteps) after the first paint.
-    useEffect(() => {
-        const id = requestAnimationFrame(() => setProgress((currentStep / totalSteps) * 100));
-        return () => cancelAnimationFrame(id);
-    }, [currentStep, totalSteps]);
 
     /* ------------------------------- Handlers -------------------------------- */
 
     // Updates one field and removes that field's error as soon as the user edits it.
-    const setField = <K extends keyof EducationFormData>(key: K, value: EducationFormData[K]) => {
-        setValues((prev) => ({ ...prev, [key]: value }));
-        setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
-    };
 
     // Plain text / select / textarea fields.
-    const handleText =
-        (key: "institution" | "major" | "level" | "details") =>
-        (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-            setField(key, e.target.value);
-
+    
     // Date fields: apply the "MM / YYYY" mask.
-    const handleDate = (key: "startDate" | "endDate") => (e: ChangeEvent<HTMLInputElement>) =>
-        setField(key, formatMonthYear(e.target.value));
+
 
     // "I am currently studying here": clear the end date and disable the input.
-    const handleCurrent = (e: ChangeEvent<HTMLInputElement>) => {
-        const checked = e.target.checked;
-        setValues((prev) => ({ ...prev, isCurrent: checked, endDate: checked ? "" : prev.endDate }));
-        if (checked) setErrors((prev) => ({ ...prev, endDate: undefined }));
-    };
+
 
     // Next Step: validate -> show errors, or pass the clean data to the parent.
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const found = validate(values);
-        setErrors(found);
 
-        if (Object.keys(found).length > 0) {
-            // Wait for React to render aria-invalid, then focus the first invalid field.
-            requestAnimationFrame(() =>
-                formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-            );
-            return;
-        }
-
-        onNext?.({
-            ...values,
-            institution: values.institution.trim(),
-            major: values.major.trim(),
-            details: values.details.trim(),
-        });
-    };
 
     // Returns the field class for the normal or invalid state.
     const fieldClass = (key: keyof EducationFormData, extra = "") =>
@@ -285,9 +221,6 @@ function EducationForm({
                     <div className={headerRow}>
                         <CapIcon className={headerIcon} />
                         <div className={headerText}>
-                            <span className={stepBadge}>
-                                Step {currentStep} of {totalSteps}
-                            </span>
                             <h1 id="edu-title" className={title}>
                                 Add your education
                             </h1>
@@ -302,7 +235,7 @@ function EducationForm({
                 </header>
 
                 {/* noValidate: we show our own error messages instead of the browser's */}
-                <form ref={formRef} onSubmit={handleSubmit} noValidate>
+                <form ref={formRef} noValidate>
                     {/* ------------------------------- Body ------------------------------- */}
                     <div className={body}>
                         {/* Institution name */}
@@ -318,7 +251,6 @@ function EducationForm({
                                     autoComplete="organization"
                                     placeholder="e.g. Stanford University"
                                     value={values.institution}
-                                    onChange={handleText("institution")}
                                     aria-invalid={!!errors.institution}
                                     aria-describedby={errors.institution ? "edu-institution-error" : undefined}
                                     className={fieldClass("institution")}
@@ -343,7 +275,6 @@ function EducationForm({
                                     type="text"
                                     placeholder="e.g. Computer Science"
                                     value={values.major}
-                                    onChange={handleText("major")}
                                     aria-invalid={!!errors.major}
                                     aria-describedby={errors.major ? "edu-major-error" : undefined}
                                     className={fieldClass("major")}
@@ -366,7 +297,6 @@ function EducationForm({
                                 <select
                                     id="edu-level"
                                     value={values.level}
-                                    onChange={handleText("level")}
                                     aria-invalid={!!errors.level}
                                     aria-describedby={errors.level ? "edu-level-error" : undefined}
                                     // Grey text while the placeholder option is selected
@@ -407,7 +337,6 @@ function EducationForm({
                                         inputMode="numeric"
                                         placeholder="MM / YYYY"
                                         value={values.startDate}
-                                        onChange={handleDate("startDate")}
                                         aria-invalid={!!errors.startDate}
                                         aria-describedby={errors.startDate ? "edu-start-error" : undefined}
                                         className={fieldClass("startDate")}
@@ -434,7 +363,6 @@ function EducationForm({
                                         disabled={values.isCurrent}
                                         placeholder={values.isCurrent ? "Present" : "MM / YYYY (or present)"}
                                         value={values.endDate}
-                                        onChange={handleDate("endDate")}
                                         aria-invalid={!!errors.endDate}
                                         aria-describedby={errors.endDate ? "edu-end-error" : undefined}
                                         className={fieldClass("endDate")}
@@ -453,7 +381,6 @@ function EducationForm({
                             <input
                                 type="checkbox"
                                 checked={values.isCurrent}
-                                onChange={handleCurrent}
                                 className={checkbox}
                             />
                             I am currently studying here
@@ -471,7 +398,6 @@ function EducationForm({
                                     maxLength={MAX_DETAILS}
                                     placeholder="Describe your achievements, honors, relevant coursework, or thesis topic..."
                                     value={values.details}
-                                    onChange={handleText("details")}
                                     aria-describedby="edu-details-count"
                                     className={fieldClass("details", textareaExtra)}
                                 />
@@ -511,6 +437,10 @@ function EducationForm({
 }
 
 export default EducationForm;
+
+
+
+
 
 /* ------------------------------- Icons ------------------------------------ */
 // Inline SVGs so the file works on its own. To use asset files instead, move each
