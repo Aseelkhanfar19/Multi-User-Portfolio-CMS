@@ -201,6 +201,18 @@ async function login(req,res){
 
 }
 
+async function isUserSignedUp(req,res) {
+    return res.status(200).json({
+        details:true
+    });
+    
+}
+
+
+
+
+
+
 //========================================
 
 function allDataFilled(userData){
@@ -324,5 +336,6 @@ export default{
     validUsernameFormat,
     generateRefreshToken,
     getTokenFromCookie,
-    generateNewAccessToken
+    generateNewAccessToken,
+    isUserSignedUp
 }

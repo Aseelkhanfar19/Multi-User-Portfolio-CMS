@@ -18,6 +18,8 @@ router.post("/sendAnyReq", auth.getTokenFromCookie);//should removed later
 router.post("/refreshToken",authMiddle.validateRefreshToken,auth.generateNewAccessToken);
 //this endpoint will be called when the access token is expired and the refresh token is valid");
 
+router.get("/userAuthentication",authMiddle.registeredUser,auth.isUserSignedUp)
+
 
 
 
