@@ -87,28 +87,34 @@ async function validateRefreshToken(req, res, next){
 }
 
 async function registeredUser(req,res,next){
-    const currToken = req.cookies?.accessToken;
-    if (!currToken) return res.status(401).json({
-        details: "Authentication required"
-    });
+    try{
+        const currToken = req.cookies?.accessToken;
+        if (!currToken) return res.status(401).json({
+            details: "Authentication required"
+        });
 
-    const decodedToken = jwt.verify(currToken,process.env.JWT_SECRET);
+        const decodedToken = jwt.verify(currToken,process.env.JWT_SECRET);
 
-    const userData = await userDB.getUserByID(decodedToken.user_id); //if null will return null value not []
-    if (!userData) return res.status(404).json({
-        details:"User not found"
-    });
-    const currentTokenInDB = userData.token_version;
-    if(decodedToken.token_version !== currentTokenInDB) return  res.status(401).json({
-        details:"Invalid token or Expired"
+        const userData = await userDB.getUserByID(decodedToken.user_id); //if null will return null value not []
+        if (!userData) return res.status(404).json({
+            details:"User not found"
+        });
+        const currentTokenInDB = userData.token_version;
+        if(decodedToken.token_version !== currentTokenInDB) return  res.status(401).json({
+            details:"Invalid token or Expired"
 
-    });
+        });
 
-    req.user = decodedToken;
+        req.user = decodedToken;
 
-    next();
+        next();
+    }
+    catch(error){
+        return res.status(401).json({
+            details: "Invalid token or Expired"
+        });
 
-
+    }
 
 }
 

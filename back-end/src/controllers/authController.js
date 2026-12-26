@@ -294,26 +294,43 @@ function getTokenFromCookie(req,res){
 
 async function generateNewAccessToken(req,res){
     //this function will be called when the access token is expired and the refresh token is valid
+    try{
+        const userData = await userDB.getUserByID(req.user.user_id);
+        const currToken = req.cookies?.accessToken;
+        if (!currToken) return res.status(401).json({
+            details: "Token not found"
+        });
 
-    const userData = await userDB.getUserByID(req.user.user_id);
-    const payloadForNewToken = { //prepare the payload for the new access token
-        user_id:userData.user_id,
-        token_version:userData.token_version
-    };
+        const decodedToken = jwt.decode(currToken);
+        const currentTokenInDB = userData.token_version; // token version in database
+        if(decodedToken.token_version !== currentTokenInDB) return  res.status(401).json({
+            details:"Invalid token or Expired"
+        });
 
-    const newAccessToken = createToken(payloadForNewToken);
+        const payloadForNewToken = { //prepare the payload for the new access token
+            user_id:userData.user_id,
+            token_version:userData.token_version
+        };
 
-    //store the new access token in the cookie and send it back to the client
-    res.cookie("accessToken",newAccessToken,{
-        httpOnly:true,
-        secure:process.env.NODE_ENV==="production", // only send cookie over HTTPS in production
-        sameSite:"lax", // to prevent CSRF attacks
-        maxAge:60*60*1000 // 1 hour in milliseconds
+        const newAccessToken = createToken(payloadForNewToken);
+        //store the new access token in the cookie and send it back to the client
+        res.cookie("accessToken",newAccessToken,{
+            httpOnly:true,
+            secure:process.env.NODE_ENV==="production", // only send cookie over HTTPS in production
+            sameSite:"lax", // to prevent CSRF attacks
+            maxAge:60*60*1000 // 1 hour in milliseconds
+        });
+
+        return res.status(200).json({
+            details:"New Access Token Generated"
+        });
+}
+
+catch(error){
+    return res.status(400).json({
+        details:`Error : ${error.message}`
     });
-
-    return res.status(200).json({
-        details:"New Access Token Generated"
-    });
+}
 
     /*
     1- check user id 
