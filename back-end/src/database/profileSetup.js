@@ -69,7 +69,6 @@ async function addExperience(userID,experienceData){
     }
 }
 
-
 async function addSkills(userID,skillsData){
     try{
         const sqlCommand = `INSERT INTO users_skills(user_id,tech_id) VALUES ($1,$2)`;
@@ -86,7 +85,6 @@ async function addSkills(userID,skillsData){
         throw error;
     }    
 }
-
 
 async function addOtherInfo(userID,otherInfoData){
     try{
