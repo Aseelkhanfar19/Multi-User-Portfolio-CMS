@@ -29,7 +29,7 @@ async function authMiddleware(req, res, next) {
 
         });
 
-
+        //store the user data in the request object for further use in the next middleware or route handler
         req.user = decodedToken;
 
         next();
@@ -102,7 +102,6 @@ async function registeredUser(req,res,next){
         const currentTokenInDB = userData.token_version;
         if(decodedToken.token_version !== currentTokenInDB) return  res.status(401).json({
             details:"Invalid token or Expired"
-
         });
 
         req.user = decodedToken;

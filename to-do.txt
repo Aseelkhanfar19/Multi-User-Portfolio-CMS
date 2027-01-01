@@ -1,3 +1,10 @@
+1- create the API , endpoints
+2- create the profile setup methods in DB queries
+3- create the controllers
+4- add anotherInfo method
+
+
+-----------------------------
 1- connnect the signup page with profile setup
 2- make the setup page refuse any call without valid token
 3- make the inputs in education fields works
