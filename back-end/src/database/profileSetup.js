@@ -105,3 +105,11 @@ async function addOtherInfo(userID,otherInfoData){
         throw error;
     }
 }
+
+
+export default{
+    addEducation,
+    addExperience,
+    addSkills,
+    addOtherInfo
+}
