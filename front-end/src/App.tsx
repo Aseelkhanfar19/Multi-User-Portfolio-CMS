@@ -12,7 +12,10 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/login" element={<SignIn />} />
-        <Route path="/profile-setup" element={<ProfileSetup />} />
+
+        <Route>
+          <Route path="/profile-setup" element={<ProfileSetup />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );
