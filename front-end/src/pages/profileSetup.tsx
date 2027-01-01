@@ -4,10 +4,10 @@ import EducationForm from "../components/profileSetup/EducationForm";
 
 function ProfileSetup() {
     return (
-        <>
+        <div>
             <HorizontalStepper currentStep={0} steps={["Education", "Experience", "Skills","Overview"]}/>
             <EducationForm />
-        </>
+        </div>
     );
 }
 
